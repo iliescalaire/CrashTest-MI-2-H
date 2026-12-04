@@ -3,9 +3,9 @@ CFLAGS = -Wall -Wextra -std=c99 -g
 
 EXEC = crashTech
 
-SRC = main.c lecteur.c annee.c age.c accident.c
+SRC = main.c lecture.c annee.c age.c accident.c
 OBJ = $(SRC:.c=.o)
-HEADERS = lecteur.h annee.h age.h accident.h
+HEADERS = lecture.h annee.h age.h accident.h
 
 all: $(EXEC)
 

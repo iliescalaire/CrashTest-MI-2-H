@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include "age.h"
 
+
 #define AGE_MAX 120
 #define NB_TYPES 3          
 #define NB_GENRES 2         

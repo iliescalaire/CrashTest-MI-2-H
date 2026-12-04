@@ -1,7 +1,7 @@
 #ifndef ANNEE_H
 #define ANNEE_H
 
-#include "lecteur.h"
+#include "lecture.h"
 
 void annee_ajouter(const Enregistrement *e);
 void annee_afficher(int annee);

@@ -1,7 +1,8 @@
 #ifndef AGE_H
 #define AGE_H
 
-#include "lecteur.h"
+
+#include "lecture.h"
 
 typedef struct MaillonAge MaillonAge;
 

@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "lecteur.h"
+#include "lecture.h"
 
 #define TAILLE_LIGNE 256
 

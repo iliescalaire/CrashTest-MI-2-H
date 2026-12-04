@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <string.h>
-#include "lecteur.h"
+#include "lecture.h"
 #include "annee.h"
 #include "age.h"
 
