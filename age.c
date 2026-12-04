@@ -85,6 +85,7 @@ void age_afficher(const MaillonAge *tete, int mode,
     static const char *noms_genre[NB_GENRES] = {"Homme", "Femme"};
     const MaillonAge *m;
     uint64_t total = 0;
+    uint32_t somme;
     int nb_cat = (mode == MODE_TYPE) ? NB_TYPES : NB_GENRES;
     int c, i, longueur;
     double pct;
@@ -100,9 +101,17 @@ void age_afficher(const MaillonAge *tete, int mode,
         return;
     }
 
-
+    
     printf("\n===== Pyramide des ages (%% du groupe, 1 # = 0.25 %%) =====\n");
     for (m = tete; m != NULL; m = m->suivant) {
+        somme = 0;
+        for (c = 0; c < nb_cat; c++) {
+            somme += compter(m, mode, c, filtre_type, filtre_genre);
+        }
+        if (100.0 * somme / total < 0.005) {
+            continue;
+        }
+
         printf("%3d ans |", m->age);
         for (c = 0; c < nb_cat; c++) {
             pct = 100.0 * compter(m, mode, c, filtre_type, filtre_genre) / total;
