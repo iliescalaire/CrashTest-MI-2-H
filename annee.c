@@ -26,18 +26,18 @@ void annee_ajouter(const Enregistrement *e)
     if (e->annee < ANNEE_MIN || e->annee > ANNEE_MAX) {
         quitter_erreur("annee hors de la plage 2005-2024");
     }
-    if (e->gravite < 1 || e->gravite > NB_GRAVITES) {
-        quitter_erreur("gravite invalide dans le fichier");
-    }
     s = &stats[e->annee - ANNEE_MIN];
 
-   
     if (e->annee != derniere_annee || e->id_collision != dernier_id) {
         s->nb_accidents++;
         derniere_annee = e->annee;
         dernier_id = e->id_collision;
     }
-    s->gravite[e->gravite - 1]++;
+
+
+    if (e->gravite >= 1 && e->gravite <= NB_GRAVITES) {
+        s->gravite[e->gravite - 1]++;
+    }
 }
 
 
