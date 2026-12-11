@@ -3,10 +3,11 @@
 #include "lecture.h"
 #include "annee.h"
 #include "age.h"
+#include "accident.h"
 
 int main(int argc, char *argv[])
 {
-    /* Il faut exactement 2 arguments : le mode et le fichier */
+    
     if (argc != 3) {
         quitter_erreur("usage : ./crashTech MODE fichier.csv");
     }
@@ -16,7 +17,7 @@ int main(int argc, char *argv[])
     } else if (strcmp(argv[1], "AGE_DATA") == 0) {
         lancer_age(argv[2]);
     } else if (strcmp(argv[1], "CRASH_DATA") == 0) {
-        quitter_erreur("ce mode n'est pas encore disponible");
+        lancer_accident(argv[2]);
     } else {
         quitter_erreur("mode inconnu (YEAR_DATA, AGE_DATA ou CRASH_DATA)");
     }
