@@ -3,9 +3,8 @@
 
 #include "lecture.h"
 
-void annee_ajouter(const Enregistrement *e);
+void annee_ajouter(Enregistrement *e);
 void annee_afficher(int annee);
-void lancer_annee(const char *chemin);
+void lancer_annee(char *chemin);
 
 #endif
-
