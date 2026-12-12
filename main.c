@@ -5,10 +5,10 @@
 #include "age.h"
 #include "accident.h"
 #include "place.h"
-
+/* lit le mode et le fichier donne en argument puis lance ce mode */
 int main(int argc, char *argv[])
 {
-    
+    /* il faut 2 arguments le mode et le fichier */
     if (argc != 3) {
         quitter_erreur("usage : ./crashTech MODE fichier.csv");
     }

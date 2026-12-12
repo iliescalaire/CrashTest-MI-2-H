@@ -2,15 +2,14 @@
 #include <stdlib.h>
 #include <string.h>
 #include "lecture.h"
-
-/* Affiche un message d'erreur puis arrete le programme */
+/* affiche un message d'erreur puis arrete le programme */
 void quitter_erreur(char *message)
 {
     printf("Erreur : %s\n", message);
     exit(1);
 }
 
-/* Ouvre le fichier CSV et saute la premiere ligne (l'en-tete) */
+/* ouvre le fichier csv */
 FILE *ouvrir_fichier(char *chemin)
 {
     char ligne[256];
@@ -24,8 +23,7 @@ FILE *ouvrir_fichier(char *chemin)
     }
     return fichier;
 }
-
-/* Lit une ligne et remplit e. Retourne 1 si ok, 0 a la fin du fichier */
+/* lit une ligne et l'a range dans la structure e */
 int lire_enregistrement(FILE *fichier, Enregistrement *e)
 {
     int annee, collision, place, usager, gravite, genre, naissance, trajet;
@@ -42,8 +40,6 @@ int lire_enregistrement(FILE *fichier, Enregistrement *e)
     if (nb_valeurs != 9) {
         quitter_erreur("ligne du fichier mal formee");
     }
-
-    /* On range les valeurs lues dans la structure */
     e->annee = annee;
     e->id_collision = collision;
     strcpy(e->id_vehicule, vehicule);

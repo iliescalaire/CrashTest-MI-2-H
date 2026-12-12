@@ -6,13 +6,13 @@
 #define AGE_INCONNU 255
 #define ID_MAX 99999999
 
-/* Cle de recherche : annee 2005 et id 1 donnent 200500000001 */
+/* cle de recherche ex: annee 2005 et id 1 donnent 200500000001 */
 unsigned long long creer_cle(int annee, int id_collision)
 {
     return (unsigned long long)annee * 100000000 + id_collision;
 }
 
-/* ---------- Outils de l'AVL ---------- */
+/*fonction de l'AVL */
 
 int obtenir_hauteur(NoeudAccident *n)
 {
@@ -34,7 +34,7 @@ void maj_hauteur(NoeudAccident *n)
     }
 }
 
-/* Equilibre = hauteur gauche - hauteur droite (doit rester entre -1 et 1) */
+
 int equilibre(NoeudAccident *n)
 {
     if (n == NULL) {
@@ -65,7 +65,7 @@ NoeudAccident *rotation_gauche(NoeudAccident *x)
     return y;
 }
 
-/* Remet l'arbre equilibre apres une insertion */
+/* reequillibre l'arbre apres une insertion */
 NoeudAccident *reequilibrer(NoeudAccident *n)
 {
     int eq;
@@ -88,9 +88,9 @@ NoeudAccident *reequilibrer(NoeudAccident *n)
     return n;
 }
 
-/* ---------- Listes de vehicules et de victimes ---------- */
+/* listes de vehicules et de victimes */
 
-/* Ajoute la victime de la ligne e au bon vehicule de l'accident n */
+/* ajoute une victime et le range dans le bon vehicule */
 void ajouter_victime(NoeudAccident *n, Enregistrement *e)
 {
     Vehicule **pv = &n->vehicules;
@@ -99,12 +99,10 @@ void ajouter_victime(NoeudAccident *n, Enregistrement *e)
     Victime *victime;
     int age;
 
-    /* Cherche le vehicule dans la liste (ou la fin de la liste) */
     while (*pv != NULL && strcmp((*pv)->id_vehicule, e->id_vehicule) != 0) {
         pv = &(*pv)->suivant;
     }
-
-    /* Cree le vehicule s'il n'existe pas encore */
+    /* cree le vehicule s'il n'existe pas  */
     if (*pv == NULL) {
         vehicule = malloc(sizeof(Vehicule));
         if (vehicule == NULL) {
@@ -117,7 +115,7 @@ void ajouter_victime(NoeudAccident *n, Enregistrement *e)
         *pv = vehicule;
     }
 
-    /* Cree la victime */
+    /* cree la victime */
     victime = malloc(sizeof(Victime));
     if (victime == NULL) {
         quitter_erreur("memoire insuffisante");
@@ -132,8 +130,7 @@ void ajouter_victime(NoeudAccident *n, Enregistrement *e)
     victime->genre = e->genre;
     victime->gravite = e->gravite;
     victime->suivant = NULL;
-
-    /* La met a la fin de la liste des victimes du vehicule */
+/* ajoute la victime a la fin de la liste des victimes du vehicule */
     pw = &(*pv)->victimes;
     while (*pw != NULL) {
         pw = &(*pw)->suivant;
@@ -141,11 +138,11 @@ void ajouter_victime(NoeudAccident *n, Enregistrement *e)
     *pw = victime;
 }
 
-/* ---------- Insertion et recherche ---------- */
+/*insertion et recherche */
 
 NoeudAccident *inserer_rec(NoeudAccident *n, unsigned long long cle, Enregistrement *e)
 {
-    /* Place libre : on cree le noeud de l'accident */
+    /*cree le noeud de l'accident */
     if (n == NULL) {
         n = malloc(sizeof(NoeudAccident));
         if (n == NULL) {
@@ -165,13 +162,13 @@ NoeudAccident *inserer_rec(NoeudAccident *n, unsigned long long cle, Enregistrem
     } else if (cle > n->cle) {
         n->droit = inserer_rec(n->droit, cle, e);
     } else {
-        /* Accident deja dans l'arbre : on ajoute juste la victime */
+        /* accident present on ajoute juste la victime */
         ajouter_victime(n, e);
         return n;
     }
     return reequilibrer(n);
 }
-
+/* ajoute la victime a la fin de la liste des victimes du vehicule */
 NoeudAccident *accident_inserer(NoeudAccident *racine, Enregistrement *e)
 {
     if (e->id_collision > ID_MAX) {
@@ -179,7 +176,7 @@ NoeudAccident *accident_inserer(NoeudAccident *racine, Enregistrement *e)
     }
     return inserer_rec(racine, creer_cle(e->annee, e->id_collision), e);
 }
-
+/* cherche un accident avec sa cle */
 NoeudAccident *accident_chercher(NoeudAccident *racine, unsigned long long cle)
 {
     while (racine != NULL && racine->cle != cle) {
@@ -192,8 +189,9 @@ NoeudAccident *accident_chercher(NoeudAccident *racine, unsigned long long cle)
     return racine;
 }
 
-/* ---------- Affichage ---------- */
+/* affichage */
 
+/* type de trajet */
 char *nom_trajet(int trajet)
 {
     if (trajet == 1) {
@@ -211,7 +209,7 @@ char *nom_trajet(int trajet)
     }
     return "Autre";
 }
-
+/*type d'usager */
 char *nom_type(int type)
 {
     if (type == 1) {
@@ -223,7 +221,7 @@ char *nom_type(int type)
     }
     return "Autre";
 }
-
+/* homme ou femme */
 char *nom_genre(int genre)
 {
     if (genre == 1) {
@@ -233,7 +231,7 @@ char *nom_genre(int genre)
     }
     return "Non renseigne";
 }
-
+/* type de gravite(blesses graves,legers...) */
 char *nom_gravite(int gravite)
 {
     if (gravite == 1) {
@@ -247,7 +245,7 @@ char *nom_gravite(int gravite)
     }
     return "Non renseigne";
 }
-
+/* affiche les vehicules et victimes d'un accident*/
 void accident_afficher(NoeudAccident *noeud)
 {
     Vehicule *v;
@@ -271,8 +269,9 @@ void accident_afficher(NoeudAccident *noeud)
     }
 }
 
-/* ---------- Liberation de la memoire ---------- */
+/* Liberation de la memoire  */
 
+/* libere la liste des vehicules et de leurs victimes */
 void liberer_vehicules(Vehicule *v)
 {
     Vehicule *v_suivant;
@@ -291,7 +290,7 @@ void liberer_vehicules(Vehicule *v)
         v = v_suivant;
     }
 }
-
+/* libere l'arbre */
 void accident_liberer(NoeudAccident *racine)
 {
     if (racine != NULL) {
@@ -302,8 +301,8 @@ void accident_liberer(NoeudAccident *racine)
     }
 }
 
-/* ---------- Menu ---------- */
-
+/* menu CRASH_DATA */
+/* demande une annee et un identifiant et affiche l'accident */
 void menu_accident(NoeudAccident *racine)
 {
     char saisie[32];
@@ -328,7 +327,7 @@ void menu_accident(NoeudAccident *racine)
             } else {
                 noeud = accident_chercher(racine, creer_cle(annee, id));
                 if (noeud == NULL) {
-                    printf("Aucun accident ne correspond a cette recherche.\n");
+                    printf("Aucun accident ne correspond a cette recherche (rappel annee valide entre 2005 et 2024)\n");
                 } else {
                     accident_afficher(noeud);
                 }
@@ -337,7 +336,7 @@ void menu_accident(NoeudAccident *racine)
     }
 }
 
-/* Lance tout le mode CRASH_DATA */
+/* lance le mode */
 void lancer_accident(char *chemin)
 {
     FILE *fichier = ouvrir_fichier(chemin);

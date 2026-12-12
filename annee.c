@@ -6,13 +6,13 @@
 #define ANNEE_MAX 2024
 #define NB_ANNEES 20
 #define NB_CRITERES 5
-/* Codes de couleur du terminal */
+/* les couleurs du terminal */
 #define RESET "\033[0m"
 #define GRAS  "\033[1m"
 #define VERT  "\033[32m"
 #define ROUGE "\033[31m"
  
- 
+/* stats d'une annee */
 typedef struct {
     unsigned int nb_accidents;
     unsigned int indemnes;
@@ -27,7 +27,8 @@ StatsAnnee stats[NB_ANNEES];
  
 int derniere_annee = 0;
 unsigned int dernier_id = 0;
- 
+
+/* ajoute une victime aux stats de son annee */
 void annee_ajouter(Enregistrement *e)
 {
     int i;
@@ -53,7 +54,8 @@ void annee_ajouter(Enregistrement *e)
         stats[i].blesses_legers++;
     }
 }
- 
+
+/* affichage stats d'une annee */
 void annee_afficher(int annee)
 {
     int i;
@@ -73,9 +75,9 @@ void annee_afficher(int annee)
     printf("Blesses legers : %u\n", stats[i].blesses_legers);
 }
  
-/* ---------- Bonus : meilleure et pire annee ---------- */
+/*meilleure et pire annee */
  
-/* Valeur de l'annee s pour un critere (0 a NB_CRITERES - 1) */
+/* envoie le nombre d'accidents ou de victimes d'une annee selon le critere (accidents,morts...) */
 unsigned int valeur_critere(StatsAnnee *s, int critere)
 {
     if (critere == 0) {
@@ -89,10 +91,8 @@ unsigned int valeur_critere(StatsAnnee *s, int critere)
     }
     return s->blesses_graves + s->blesses_legers;
 }
- 
-/* Pour chaque critere : annee avec la plus petite et la plus grande valeur.
-   Les annees sans aucun accident dans le fichier sont ignorees.
-   En cas d'egalite, c'est la premiere annee qui est gardee. */
+ /* affiche pour chaque critere la pire et la meilleure annee*/ 
+
 void annee_meilleure_pire(void)
 {
     char *noms[NB_CRITERES] = {"Accidents", "Tues", "Blesses graves",
@@ -132,7 +132,7 @@ void annee_meilleure_pire(void)
                 }
             }
         }
-        /* Texte construit d'abord, pour que le padding ne compte pas les couleurs */
+        /* on met le texte dans une chaine pour pouvoir l'aligner avec %-20s */
         snprintf(txt_meilleure, sizeof(txt_meilleure), "%d (%u)",
                  ANNEE_MIN + meilleure, valeur_critere(&stats[meilleure], c));
         snprintf(txt_pire, sizeof(txt_pire), "%d (%u)",
@@ -142,7 +142,7 @@ void annee_meilleure_pire(void)
     }
 }
  
-/* ---------- Menu ---------- */
+/*menu YEAR_DATA*/
  
 void menu_annee(void)
 {
@@ -174,7 +174,7 @@ void menu_annee(void)
         } else if (choix == 2) {
             annee_meilleure_pire();
         } else if (choix != 0) {
-            printf("Choix invalide.\n");
+            printf("Choix invalide\n");
         }
     }
 }

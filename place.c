@@ -11,7 +11,7 @@
 #define GRAS  "\033[1m"
 #define ROUGE "\033[31m"
 
-/* Compte la victime de la ligne e si elle est decedee */
+/* compte la victime de la ligne e si elle est decedee */
 void place_ajouter(StatsPlace *s, Enregistrement *e)
 {
     if (e->gravite != GRAVITE_TUE) {
@@ -30,7 +30,7 @@ void place_ajouter(StatsPlace *s, Enregistrement *e)
     }
 }
 
-/* Affiche une ligne : nom, nombre, pourcentage et barre de # */
+/* affiche une ligne nom, nombre, pourcentage et barre de # */
 void afficher_ligne(char *nom, unsigned int nb, unsigned int total, char *couleur)
 {
     double pct = 100.0 * nb / total;
@@ -61,11 +61,11 @@ void place_afficher(StatsPlace *s)
     afficher_ligne("Autres places", s->autres, s->total, "");
     printf("------------------------------------------------------\n");
     printf("\nPlace du copilote (passager avant) : "
-           GRAS "%.2f %%" RESET " des personnes decedees.\n",
+           GRAS "%.2f %%" RESET " des personnes decedees\n",
            100.0 * s->avant / s->total);
 }
 
-/* Lance tout le mode PLACE_DU_MORT */
+/* lance  le mode PLACE_DU_MORT */
 void lancer_place(char *chemin)
 {
     FILE *fichier = ouvrir_fichier(chemin);

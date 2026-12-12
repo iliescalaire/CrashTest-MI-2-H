@@ -6,7 +6,7 @@
 #define MODE_TYPE 1
 #define MODE_GENRE 2
 #define LARGEUR_BARRE 12
-/* Codes de couleur du terminal */
+/* les couleurs du terminal */
 #define RESET   "\033[0m"
 #define GRAS    "\033[1m"
 #define BLEU    "\033[34m"
@@ -16,6 +16,8 @@
 
 void ligne_separation(int nb_colonnes);
 
+/* Ajoute une personne au maillon de son age ou le cree  */
+
 void age_ajouter(MaillonAge **tete, Enregistrement *e)
 {
     int age = e->annee - e->annee_naissance;
@@ -23,7 +25,7 @@ void age_ajouter(MaillonAge **tete, Enregistrement *e)
     MaillonAge *nouveau;
     int t, g;
 
-    
+ /* on ignore les personnes dont l'age ou le type ou le genre est inutilisable */   
     if (age < 0 || age > AGE_MAX
         || e->type_usager < 1 || e->type_usager > 3
         || e->genre < 1 || e->genre > 2) {
@@ -33,7 +35,7 @@ void age_ajouter(MaillonAge **tete, Enregistrement *e)
     while (*p != NULL && (*p)->age < age) {
         p = &(*p)->suivant;
     }
-
+ /* creation un maillon */
     if (*p == NULL || (*p)->age != age) {
         nouveau = malloc(sizeof(MaillonAge));
         if (nouveau == NULL) {
@@ -53,7 +55,7 @@ void age_ajouter(MaillonAge **tete, Enregistrement *e)
     (*p)->nb[e->type_usager - 1][e->genre - 1]++;
 }
 
-
+/* compte les personnes d'un age selon la categorie et les filtres choisis */
 unsigned int compter(MaillonAge *m, int mode, int cat,
                      int filtre_type, int filtre_genre)
 {
@@ -73,7 +75,7 @@ unsigned int compter(MaillonAge *m, int mode, int cat,
     return total;
 }
 
-
+/* affiche une ligne de tirets pour separer le tableau */
 void ligne_separation(int nb_colonnes)
 {
     int i, c;
@@ -90,7 +92,7 @@ void ligne_separation(int nb_colonnes)
     }
     printf("\n");
 }
-
+/* affiche la pyramide des ages avec les filtres choisis */
 void age_afficher(MaillonAge *tete, int mode, int filtre_type, int filtre_genre)
 {
     char *noms_type[3] = {"Conducteurs", "Passagers", "Pietons"};
@@ -112,7 +114,7 @@ void age_afficher(MaillonAge *tete, int mode, int filtre_type, int filtre_genre)
         nb_cat = 2;
     }
 
-   
+   /* colonnes a afficher (une seule si filtre) */
     debut = 0;
     fin = nb_cat;
     if (mode == MODE_TYPE && filtre_type != 0) {
@@ -124,7 +126,6 @@ void age_afficher(MaillonAge *tete, int mode, int filtre_type, int filtre_genre)
         fin = filtre_genre;
     }
 
-    /* 1er passage : taille du groupe choisi (= 100 %) */
     for (m = tete; m != NULL; m = m->suivant) {
         for (c = debut; c < fin; c++) {
             total = total + compter(m, mode, c, filtre_type, filtre_genre);
@@ -135,7 +136,7 @@ void age_afficher(MaillonAge *tete, int mode, int filtre_type, int filtre_genre)
         return;
     }
 
-    /* Titre et rappel des filtres */
+    /* affiche le titre et les filtres choisis */
     printf("\n" GRAS "===== PYRAMIDE DES AGES =====" RESET "\n");
     printf("Filtres : %s, %s\n", noms_filtre_type[filtre_type],
            noms_filtre_genre[filtre_genre]);
@@ -171,7 +172,7 @@ void age_afficher(MaillonAge *tete, int mode, int filtre_type, int filtre_genre)
                 }
                 printf("%s %5.2f%% ", couleur, pct);
 
-                /* Barre de # (maximum LARGEUR_BARRE), puis des espaces */
+                /* affiche la barre de # puis des espaces pour aligner */
                 longueur = (int)(pct / 0.25);
                 if (longueur > LARGEUR_BARRE) {
                     longueur = LARGEUR_BARRE;
@@ -189,7 +190,7 @@ void age_afficher(MaillonAge *tete, int mode, int filtre_type, int filtre_genre)
     }
     ligne_separation(fin - debut);
 }
-
+/* libere la liste chainee */
 void age_liberer(MaillonAge *tete)
 {
     MaillonAge *suivant;
@@ -201,7 +202,7 @@ void age_liberer(MaillonAge *tete)
     }
 }
 
-
+/* demande un nombre entre 0 et 2 ou 0 et 3 redemande si pas bon */
 int lire_choix(char *question, int min, int max)
 {
     char saisie[32];
@@ -221,7 +222,7 @@ int lire_choix(char *question, int min, int max)
     }
     return valeur;
 }
-
+/* menu:repartition par type ou par genre */
 void menu_age(MaillonAge *tete)
 {
     int choix, filtre_type, filtre_genre;
@@ -250,6 +251,7 @@ void menu_age(MaillonAge *tete)
         }
     } while (choix != 0);
 }
+/*lance le mode AGE_DATA */
 void lancer_age(char *chemin)
 {
     FILE *fichier = ouvrir_fichier(chemin);

@@ -3,7 +3,7 @@
 
 #include "lecture.h"
 
-/* Nombre de personnes tuees, selon leur place dans le vehicule */
+/* nombre de personnes tuees, selon leur place dans le vehicule */
 typedef struct {
     unsigned int total;         /* nombre total de tues */
     unsigned int conducteur;    /* place 1 */

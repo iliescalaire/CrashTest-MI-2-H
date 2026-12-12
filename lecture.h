@@ -1,9 +1,8 @@
 #ifndef LECTURE_H
 #define LECTURE_H
-
 #include <stdio.h>
 
-/* Une ligne du CSV = une victime d'un accident */
+/* une ligne du CSV = une victime d'un accident */
 typedef struct {
     unsigned short annee;
     unsigned int id_collision;
