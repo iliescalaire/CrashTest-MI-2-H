@@ -1,99 +1,93 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include "annee.h"
 
 #define ANNEE_MIN 2005
 #define ANNEE_MAX 2024
-#define NB_ANNEES (ANNEE_MAX - ANNEE_MIN + 1)
-#define NB_GRAVITES 4
+#define NB_ANNEES 20
 
 
 typedef struct {
-    uint32_t nb_accidents;
-    uint32_t gravite[NB_GRAVITES];  
+    unsigned int nb_accidents;
+    unsigned int indemnes;
+    unsigned int tues;
+    unsigned int blesses_graves;
+    unsigned int blesses_legers;
 } StatsAnnee;
 
 
-static StatsAnnee stats[NB_ANNEES];
+StatsAnnee stats[NB_ANNEES];
 
-static uint16_t derniere_annee = 0;
-static uint32_t dernier_id = 0;
 
-void annee_ajouter(const Enregistrement *e)
+int derniere_annee = 0;
+unsigned int dernier_id = 0;
+
+void annee_ajouter(Enregistrement *e)
 {
-    StatsAnnee *s;
+    int i;
 
     if (e->annee < ANNEE_MIN || e->annee > ANNEE_MAX) {
         quitter_erreur("annee hors de la plage 2005-2024");
     }
-    s = &stats[e->annee - ANNEE_MIN];
+    i = e->annee - ANNEE_MIN;
 
     if (e->annee != derniere_annee || e->id_collision != dernier_id) {
-        s->nb_accidents++;
+        stats[i].nb_accidents++;
         derniere_annee = e->annee;
         dernier_id = e->id_collision;
     }
 
-
-    if (e->gravite >= 1 && e->gravite <= NB_GRAVITES) {
-        s->gravite[e->gravite - 1]++;
+    if (e->gravite == 1) {
+        stats[i].indemnes++;
+    } else if (e->gravite == 2) {
+        stats[i].tues++;
+    } else if (e->gravite == 3) {
+        stats[i].blesses_graves++;
+    } else if (e->gravite == 4) {
+        stats[i].blesses_legers++;
     }
 }
 
-
 void annee_afficher(int annee)
 {
-    const StatsAnnee *s;
+    int i;
 
     if (annee < ANNEE_MIN || annee > ANNEE_MAX) {
         printf("Annee invalide : choisissez entre %d et %d.\n",
                ANNEE_MIN, ANNEE_MAX);
         return;
     }
-    s = &stats[annee - ANNEE_MIN];
+    i = annee - ANNEE_MIN;
 
     printf("\n===== Statistiques %d =====\n", annee);
-    printf("Accidents    : %lu\n", (unsigned long)s->nb_accidents);
-    printf("Indemnes     : %lu\n", (unsigned long)s->gravite[0]);
-    printf("Tues         : %lu\n", (unsigned long)s->gravite[1]);
-    printf("Blesses graves : %lu\n", (unsigned long)s->gravite[2]);
-    printf("Blesses legers : %lu\n", (unsigned long)s->gravite[3]);
+    printf("Accidents      : %u\n", stats[i].nb_accidents);
+    printf("Indemnes       : %u\n", stats[i].indemnes);
+    printf("Tues           : %u\n", stats[i].tues);
+    printf("Blesses graves : %u\n", stats[i].blesses_graves);
+    printf("Blesses legers : %u\n", stats[i].blesses_legers);
 }
 
 
-static int demander_annee(void)
+void menu_annee(void)
 {
     char saisie[32];
-    int valeur;
+    int choix = -1;
 
-    printf("\nAnnee a consulter (%d-%d, 0 pour quitter) : ",
-           ANNEE_MIN, ANNEE_MAX);
-    if (fgets(saisie, sizeof(saisie), stdin) == NULL) {
-        return 0;
-    }
-    if (sscanf(saisie, "%d", &valeur) != 1) {
-        return -1;
-    }
-    return valeur;
-}
-
-
-static void menu_annee(void)
-{
-    int choix;
-
-    do {
-        choix = demander_annee();
-        if (choix == -1) {
+    while (choix != 0) {
+        printf("\nAnnee a consulter (%d-%d, 0 pour quitter) : ",
+               ANNEE_MIN, ANNEE_MAX);
+        if (fgets(saisie, 32, stdin) == NULL) {
+            choix = 0;
+        } else if (sscanf(saisie, "%d", &choix) != 1) {
             printf("Saisie invalide : entrez un nombre.\n");
+            choix = -1;
         } else if (choix != 0) {
             annee_afficher(choix);
         }
-    } while (choix != 0);
+    }
 }
 
 
-void lancer_annee(const char *chemin)
+void lancer_annee(char *chemin)
 {
     FILE *fichier = ouvrir_fichier(chemin);
     Enregistrement e;
