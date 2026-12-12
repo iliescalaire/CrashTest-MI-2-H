@@ -20,6 +20,9 @@ age.o: age.c age.h lecture.h
 accident.o: accident.c accident.h lecture.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
+place.o: place.c place.h lecture.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
 crashTech: main.o lecture.o annee.o age.o accident.o
 	$(CC) $^ -o $@
 
