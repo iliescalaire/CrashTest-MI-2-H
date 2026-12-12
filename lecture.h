@@ -1,26 +1,24 @@
-#ifndef LECTEUR_H
-#define LECTEUR_H
+#ifndef LECTURE_H
+#define LECTURE_H
 
 #include <stdio.h>
-#include <stdint.h>
 
-
+/* Une ligne du CSV = une victime d'un accident */
 typedef struct {
-    uint16_t annee;
-    uint32_t id_collision;
+    unsigned short annee;
+    unsigned int id_collision;
     char id_vehicule[4];
-    uint8_t place;
-    uint8_t type_usager;
-    uint8_t gravite;
-    uint8_t genre;
-    uint16_t annee_naissance;
-    int8_t trajet;
+    unsigned char place;
+    unsigned char type_usager;
+    unsigned char gravite;
+    unsigned char genre;
+    unsigned short annee_naissance;
+    signed char trajet;
 } Enregistrement;
 
-FILE *ouvrir_fichier(const char *chemin);
+FILE *ouvrir_fichier(char *chemin);
 int lire_enregistrement(FILE *fichier, Enregistrement *e);
-void quitter_erreur(const char *message);
+void quitter_erreur(char *message);
 
 #endif
-
 

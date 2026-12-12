@@ -6,59 +6,44 @@
 #define AGE_INCONNU 255
 #define ID_MAX 99999999
 
-/* Une victime d'un vehicule (liste chainee) */
-typedef struct Victime {
-    struct Victime *suivant;
-    uint8_t age;
-    uint8_t type_usager;
-    uint8_t genre;
-    uint8_t gravite;
-} Victime;
-
-/* Un vehicule d'un accident (liste chainee), avec ses victimes */
-typedef struct Vehicule {
-    struct Vehicule *suivant;
-    Victime *victimes;
-    char id_vehicule[4];
-    int8_t trajet;
-} Vehicule;
-
-
-struct NoeudAccident {
-    uint64_t cle;                    
-    struct NoeudAccident *gauche;
-    struct NoeudAccident *droit;
-    Vehicule *vehicules;
-    int8_t hauteur;
-};
-
-
-uint64_t creer_cle(uint16_t annee, uint32_t id_collision)
+/* Cle de recherche : annee 2005 et id 1 donnent 200500000001 */
+unsigned long long creer_cle(int annee, int id_collision)
 {
-    return (uint64_t)annee * 100000000ULL + id_collision;
+    return (unsigned long long)annee * 100000000 + id_collision;
 }
 
+/* ---------- Outils de l'AVL ---------- */
 
-static int hauteur(const NoeudAccident *n)
+int obtenir_hauteur(NoeudAccident *n)
 {
-    return (n == NULL) ? 0 : n->hauteur;
+    if (n == NULL) {
+        return 0;
+    }
+    return n->hauteur;
 }
 
-static void maj_hauteur(NoeudAccident *n)
+void maj_hauteur(NoeudAccident *n)
 {
-    int hg = hauteur(n->gauche);
-    int hd = hauteur(n->droit);
+    int hg = obtenir_hauteur(n->gauche);
+    int hd = obtenir_hauteur(n->droit);
 
-    n->hauteur = (int8_t)((hg > hd ? hg : hd) + 1);
+    if (hg > hd) {
+        n->hauteur = hg + 1;
+    } else {
+        n->hauteur = hd + 1;
+    }
 }
 
-
-static int equilibre(const NoeudAccident *n)
+/* Equilibre = hauteur gauche - hauteur droite (doit rester entre -1 et 1) */
+int equilibre(NoeudAccident *n)
 {
-    return (n == NULL) ? 0 : hauteur(n->gauche) - hauteur(n->droit);
+    if (n == NULL) {
+        return 0;
+    }
+    return obtenir_hauteur(n->gauche) - obtenir_hauteur(n->droit);
 }
 
-static NoeudAccident *rotation_droite(NoeudAccident *y)
+NoeudAccident *rotation_droite(NoeudAccident *y)
 {
     NoeudAccident *x = y->gauche;
 
@@ -69,7 +54,7 @@ static NoeudAccident *rotation_droite(NoeudAccident *y)
     return x;
 }
 
-static NoeudAccident *rotation_gauche(NoeudAccident *x)
+NoeudAccident *rotation_gauche(NoeudAccident *x)
 {
     NoeudAccident *y = x->droit;
 
@@ -80,12 +65,14 @@ static NoeudAccident *rotation_gauche(NoeudAccident *x)
     return y;
 }
 
-static NoeudAccident *reequilibrer(NoeudAccident *n)
+/* Remet l'arbre equilibre apres une insertion */
+NoeudAccident *reequilibrer(NoeudAccident *n)
 {
     int eq;
 
     maj_hauteur(n);
     eq = equilibre(n);
+
     if (eq > 1) {
         if (equilibre(n->gauche) < 0) {
             n->gauche = rotation_gauche(n->gauche);
@@ -101,39 +88,52 @@ static NoeudAccident *reequilibrer(NoeudAccident *n)
     return n;
 }
 
-static void ajouter_victime(NoeudAccident *n, const Enregistrement *e)
+/* ---------- Listes de vehicules et de victimes ---------- */
+
+/* Ajoute la victime de la ligne e au bon vehicule de l'accident n */
+void ajouter_victime(NoeudAccident *n, Enregistrement *e)
 {
     Vehicule **pv = &n->vehicules;
     Victime **pw;
+    Vehicule *vehicule;
     Victime *victime;
     int age;
 
-  
+    /* Cherche le vehicule dans la liste (ou la fin de la liste) */
     while (*pv != NULL && strcmp((*pv)->id_vehicule, e->id_vehicule) != 0) {
         pv = &(*pv)->suivant;
     }
-   
+
+    /* Cree le vehicule s'il n'existe pas encore */
     if (*pv == NULL) {
-        *pv = calloc(1, sizeof(Vehicule));
-        if (*pv == NULL) {
+        vehicule = malloc(sizeof(Vehicule));
+        if (vehicule == NULL) {
             quitter_erreur("memoire insuffisante");
         }
-        strncpy((*pv)->id_vehicule, e->id_vehicule, 3);
-        (*pv)->id_vehicule[3] = '\0';
-        (*pv)->trajet = e->trajet;
+        strcpy(vehicule->id_vehicule, e->id_vehicule);
+        vehicule->trajet = e->trajet;
+        vehicule->victimes = NULL;
+        vehicule->suivant = NULL;
+        *pv = vehicule;
     }
 
-    /* Cree la victime et la met en fin de liste */
-    victime = calloc(1, sizeof(Victime));
+    /* Cree la victime */
+    victime = malloc(sizeof(Victime));
     if (victime == NULL) {
         quitter_erreur("memoire insuffisante");
     }
-    age = (int)e->annee - (int)e->annee_naissance;
-    victime->age = (age >= 0 && age < AGE_INCONNU) ? (uint8_t)age : AGE_INCONNU;
+    age = e->annee - e->annee_naissance;
+    if (age < 0 || age >= AGE_INCONNU) {
+        victime->age = AGE_INCONNU;
+    } else {
+        victime->age = age;
+    }
     victime->type_usager = e->type_usager;
     victime->genre = e->genre;
     victime->gravite = e->gravite;
+    victime->suivant = NULL;
 
+    /* La met a la fin de la liste des victimes du vehicule */
     pw = &(*pv)->victimes;
     while (*pw != NULL) {
         pw = &(*pw)->suivant;
@@ -141,21 +141,25 @@ static void ajouter_victime(NoeudAccident *n, const Enregistrement *e)
     *pw = victime;
 }
 
+/* ---------- Insertion et recherche ---------- */
 
-
-static NoeudAccident *inserer_rec(NoeudAccident *n, uint64_t cle,
-                                  const Enregistrement *e)
+NoeudAccident *inserer_rec(NoeudAccident *n, unsigned long long cle, Enregistrement *e)
 {
+    /* Place libre : on cree le noeud de l'accident */
     if (n == NULL) {
-        n = calloc(1, sizeof(NoeudAccident));
+        n = malloc(sizeof(NoeudAccident));
         if (n == NULL) {
             quitter_erreur("memoire insuffisante");
         }
         n->cle = cle;
         n->hauteur = 1;
+        n->vehicules = NULL;
+        n->gauche = NULL;
+        n->droit = NULL;
         ajouter_victime(n, e);
         return n;
     }
+
     if (cle < n->cle) {
         n->gauche = inserer_rec(n->gauche, cle, e);
     } else if (cle > n->cle) {
@@ -168,7 +172,7 @@ static NoeudAccident *inserer_rec(NoeudAccident *n, uint64_t cle,
     return reequilibrer(n);
 }
 
-NoeudAccident *accident_inserer(NoeudAccident *racine, const Enregistrement *e)
+NoeudAccident *accident_inserer(NoeudAccident *racine, Enregistrement *e)
 {
     if (e->id_collision > ID_MAX) {
         quitter_erreur("identifiant d'accident trop grand");
@@ -176,67 +180,81 @@ NoeudAccident *accident_inserer(NoeudAccident *racine, const Enregistrement *e)
     return inserer_rec(racine, creer_cle(e->annee, e->id_collision), e);
 }
 
-NoeudAccident *accident_chercher(NoeudAccident *racine, uint64_t cle)
+NoeudAccident *accident_chercher(NoeudAccident *racine, unsigned long long cle)
 {
     while (racine != NULL && racine->cle != cle) {
-        racine = (cle < racine->cle) ? racine->gauche : racine->droit;
+        if (cle < racine->cle) {
+            racine = racine->gauche;
+        } else {
+            racine = racine->droit;
+        }
     }
     return racine;
 }
 
+/* ---------- Affichage ---------- */
 
-
-static const char *nom_trajet(int trajet)
+char *nom_trajet(int trajet)
 {
-    switch (trajet) {
-    case 1:  return "Domicile - travail";
-    case 2:  return "Domicile - ecole";
-    case 3:  return "Courses";
-    case 4:  return "Deplacement professionnel";
-    case 5:  return "Loisirs";
-    case -1:
-    case 0:  return "Non renseigne";
-    default: return "Autre";
+    if (trajet == 1) {
+        return "Domicile - travail";
+    } else if (trajet == 2) {
+        return "Domicile - ecole";
+    } else if (trajet == 3) {
+        return "Courses";
+    } else if (trajet == 4) {
+        return "Deplacement professionnel";
+    } else if (trajet == 5) {
+        return "Loisirs";
+    } else if (trajet == -1 || trajet == 0) {
+        return "Non renseigne";
     }
+    return "Autre";
 }
 
-static const char *nom_type(int type)
+char *nom_type(int type)
 {
-    switch (type) {
-    case 1:  return "Conducteur";
-    case 2:  return "Passager";
-    case 3:  return "Pieton";
-    default: return "Autre";
+    if (type == 1) {
+        return "Conducteur";
+    } else if (type == 2) {
+        return "Passager";
+    } else if (type == 3) {
+        return "Pieton";
     }
+    return "Autre";
 }
 
-static const char *nom_genre(int genre)
+char *nom_genre(int genre)
 {
-    switch (genre) {
-    case 1:  return "Masculin";
-    case 2:  return "Feminin";
-    default: return "Non renseigne";
+    if (genre == 1) {
+        return "Masculin";
+    } else if (genre == 2) {
+        return "Feminin";
     }
+    return "Non renseigne";
 }
 
-static const char *nom_gravite(int gravite)
+char *nom_gravite(int gravite)
 {
-    switch (gravite) {
-    case 1:  return "Indemne";
-    case 2:  return "Tue";
-    case 3:  return "Blesse grave";
-    case 4:  return "Blesse leger";
-    default: return "Non renseigne";
+    if (gravite == 1) {
+        return "Indemne";
+    } else if (gravite == 2) {
+        return "Tue";
+    } else if (gravite == 3) {
+        return "Blesse grave";
+    } else if (gravite == 4) {
+        return "Blesse leger";
     }
+    return "Non renseigne";
 }
 
-void accident_afficher(const NoeudAccident *noeud)
+void accident_afficher(NoeudAccident *noeud)
 {
-    const Vehicule *v;
-    const Victime *w;
+    Vehicule *v;
+    Victime *w;
     int num;
 
-    printf("\n===== Accident %llu =====\n", (unsigned long long)noeud->cle);
+    printf("\n===== Accident %llu =====\n", noeud->cle);
     for (v = noeud->vehicules; v != NULL; v = v->suivant) {
         printf("\nVehicule %s - trajet : %s\n", v->id_vehicule, nom_trajet(v->trajet));
         num = 1;
@@ -253,7 +271,9 @@ void accident_afficher(const NoeudAccident *noeud)
     }
 }
 
-static void liberer_vehicules(Vehicule *v)
+/* ---------- Liberation de la memoire ---------- */
+
+void liberer_vehicules(Vehicule *v)
 {
     Vehicule *v_suivant;
     Victime *w;
@@ -274,64 +294,51 @@ static void liberer_vehicules(Vehicule *v)
 
 void accident_liberer(NoeudAccident *racine)
 {
-    if (racine == NULL) {
-        return;
+    if (racine != NULL) {
+        accident_liberer(racine->gauche);
+        accident_liberer(racine->droit);
+        liberer_vehicules(racine->vehicules);
+        free(racine);
     }
-    accident_liberer(racine->gauche);
-    accident_liberer(racine->droit);
-    liberer_vehicules(racine->vehicules);
-    free(racine);
 }
 
+/* ---------- Menu ---------- */
 
-static int saisir(const char *question, long *valeur)
+void menu_accident(NoeudAccident *racine)
 {
     char saisie[32];
-
-    printf("%s", question);
-    if (fgets(saisie, sizeof(saisie), stdin) == NULL) {
-        return 0;
-    }
-    if (sscanf(saisie, "%ld", valeur) != 1) {
-        return -1;
-    }
-    return 1;
-}
-
-static void menu_accident(NoeudAccident *racine)
-{
-    long annee, id;
-    int etat;
+    int annee, id;
+    int fini = 0;
     NoeudAccident *noeud;
 
-    while (1) {
-        etat = saisir("\nAnnee de l'accident (0 pour quitter) : ", &annee);
-        if (etat == 0 || (etat == 1 && annee == 0)) {
-            break;
-        }
-        if (etat == -1 || annee < 0 || annee > 65535) {
+    while (fini == 0) {
+        printf("\nAnnee de l'accident (0 pour quitter) : ");
+        if (fgets(saisie, 32, stdin) == NULL) {
+            fini = 1;
+        } else if (sscanf(saisie, "%d", &annee) != 1 || annee < 0) {
             printf("Annee invalide.\n");
-            continue;
-        }
-        etat = saisir("Identifiant de l'accident : ", &id);
-        if (etat == 0) {
-            break;
-        }
-        if (etat == -1 || id < 0 || id > ID_MAX) {
-            printf("Identifiant invalide.\n");
-            continue;
-        }
-        noeud = accident_chercher(racine, creer_cle((uint16_t)annee, (uint32_t)id));
-        if (noeud == NULL) {
-            printf("Aucun accident ne correspond a cette recherche.\n");
+        } else if (annee == 0) {
+            fini = 1;
         } else {
-            accident_afficher(noeud);
+            printf("Identifiant de l'accident : ");
+            if (fgets(saisie, 32, stdin) == NULL) {
+                fini = 1;
+            } else if (sscanf(saisie, "%d", &id) != 1 || id < 0 || id > ID_MAX) {
+                printf("Identifiant invalide.\n");
+            } else {
+                noeud = accident_chercher(racine, creer_cle(annee, id));
+                if (noeud == NULL) {
+                    printf("Aucun accident ne correspond a cette recherche.\n");
+                } else {
+                    accident_afficher(noeud);
+                }
+            }
         }
     }
 }
 
-
-void lancer_accident(const char *chemin)
+/* Lance tout le mode CRASH_DATA */
+void lancer_accident(char *chemin)
 {
     FILE *fichier = ouvrir_fichier(chemin);
     Enregistrement e;

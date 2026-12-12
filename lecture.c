@@ -1,47 +1,57 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "lecture.h"
 
-#define TAILLE_LIGNE 256
-
-void quitter_erreur(const char *message)
+/* Affiche un message d'erreur puis arrete le programme */
+void quitter_erreur(char *message)
 {
-    fprintf(stderr, "Erreur : %s\n", message);
+    printf("Erreur : %s\n", message);
     exit(1);
 }
 
-FILE *ouvrir_fichier(const char *chemin)
+/* Ouvre le fichier CSV et saute la premiere ligne (l'en-tete) */
+FILE *ouvrir_fichier(char *chemin)
 {
-    char ligne[TAILLE_LIGNE];
+    char ligne[256];
     FILE *fichier = fopen(chemin, "r");
 
     if (fichier == NULL) {
-        quitter_erreur("impossible d'ouvrir le fichier de donnees");
+        quitter_erreur("impossible d'ouvrir le fichier");
     }
-    if (fgets(ligne, TAILLE_LIGNE, fichier) == NULL) {
+    if (fgets(ligne, 256, fichier) == NULL) {
         quitter_erreur("le fichier est vide");
     }
     return fichier;
 }
 
+/* Lit une ligne et remplit e. Retourne 1 si ok, 0 a la fin du fichier */
 int lire_enregistrement(FILE *fichier, Enregistrement *e)
 {
-    char ligne[TAILLE_LIGNE];
+    int annee, collision, place, usager, gravite, genre, naissance, trajet;
+    char vehicule[4];
     int nb_valeurs;
-    do {
-        if (fgets(ligne, TAILLE_LIGNE, fichier) == NULL) {
-            return 0;
-        }
-    } while (ligne[0] == '\n' || ligne[0] == '\r');
 
+    nb_valeurs = fscanf(fichier, "%d;%d;%3[^;];%d;%d;%d;%d;%d;%d",
+                        &annee, &collision, vehicule, &place, &usager,
+                        &gravite, &genre, &naissance, &trajet);
 
-    nb_valeurs = sscanf(ligne, "%hu;%u;%3[^;];%hhu;%hhu;%hhu;%hhu;%hu;%hhd",
-                        &e->annee, &e->id_collision, e->id_vehicule,
-                        &e->place, &e->type_usager, &e->gravite,
-                        &e->genre, &e->annee_naissance, &e->trajet);
-
+    if (nb_valeurs == EOF) {
+        return 0;
+    }
     if (nb_valeurs != 9) {
         quitter_erreur("ligne du fichier mal formee");
     }
+
+    /* On range les valeurs lues dans la structure */
+    e->annee = annee;
+    e->id_collision = collision;
+    strcpy(e->id_vehicule, vehicule);
+    e->place = place;
+    e->type_usager = usager;
+    e->gravite = gravite;
+    e->genre = genre;
+    e->annee_naissance = naissance;
+    e->trajet = trajet;
     return 1;
 }
