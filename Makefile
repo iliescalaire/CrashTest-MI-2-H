@@ -1,23 +1,29 @@
+# Makefile projet Crash Tech
+
 CC = gcc
-CFLAGS = -Wall -Wextra -std=c99 -g
+CFLAGS = -Wall
 
-EXEC = crashTech
+all: crashTech
 
-SRC = main.c lecture.c annee.c age.c accident.c
-OBJ = $(SRC:.c=.o)
-HEADERS = lecture.h annee.h age.h accident.h
-
-all: $(EXEC)
-
-$(EXEC): $(OBJ)
-	$(CC) $(CFLAGS) -o $(EXEC) $(OBJ)
-
-%.o: %.c $(HEADERS)
+main.o: main.c lecture.h annee.h age.h accident.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
+lecture.o: lecture.c lecture.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+annee.o: annee.c annee.h lecture.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+age.o: age.c age.h lecture.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+accident.o: accident.c accident.h lecture.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+crashTech: main.o lecture.o annee.o age.o accident.o
+	$(CC) $^ -o $@
+
 clean:
-	rm -f $(OBJ) $(EXEC)
+	rm -f *.o crashTech
 
-re: clean all
-
-.PHONY: all clean re
+.PHONY: all clean
