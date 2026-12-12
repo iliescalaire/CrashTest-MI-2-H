@@ -4,6 +4,7 @@
 #include "annee.h"
 #include "age.h"
 #include "accident.h"
+#include "place.h"
 
 int main(int argc, char *argv[])
 {
@@ -18,8 +19,10 @@ int main(int argc, char *argv[])
         lancer_age(argv[2]);
     } else if (strcmp(argv[1], "CRASH_DATA") == 0) {
         lancer_accident(argv[2]);
+    } else if (strcmp(argv[1], "PLACE_DU_MORT") == 0) {
+        lancer_place(argv[2]);
     } else {
-        quitter_erreur("mode inconnu (YEAR_DATA, AGE_DATA ou CRASH_DATA)");
+        quitter_erreur("mode inconnu (YEAR_DATA, AGE_DATA, CRASH_DATA ou PLACE_DU_MORT)");
     }
     return 0;
 }
